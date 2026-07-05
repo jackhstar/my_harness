@@ -1,0 +1,5 @@
+{
+  "phases": [
+    { "dir": "example-phase", "status": "pending" }
+  ]
+}

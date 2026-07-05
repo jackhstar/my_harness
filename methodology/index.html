@@ -1,0 +1,142 @@
+<title>하네스 6축 개발 방법론</title>
+<style>
+  :root{
+    --page:#f7f6f3; --surface:#fffefb; --ink:#141310; --sec:#514e46; --muted:#8a877d;
+    --line:#e4e1d7; --border:rgba(20,19,16,.10); --accent:#1f7a6b; --accent2:#2a78d6;
+    --band:#eef4f2; --code:#f0eee7;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --page:#0e0e0c; --surface:#181713; --ink:#f4f2ea; --sec:#bdb9ac; --muted:#8a877d;
+      --line:#2c2a24; --border:rgba(255,255,255,.10); --accent:#3fb59f; --accent2:#5c9ded;
+      --band:#15201d; --code:#201e18; }
+  }
+  :root[data-theme="dark"]{ --page:#0e0e0c; --surface:#181713; --ink:#f4f2ea; --sec:#bdb9ac; --muted:#8a877d;
+    --line:#2c2a24; --border:rgba(255,255,255,.10); --accent:#3fb59f; --accent2:#5c9ded; --band:#15201d; --code:#201e18; }
+  :root[data-theme="light"]{ --page:#f7f6f3; --surface:#fffefb; --ink:#141310; --sec:#514e46; --muted:#8a877d;
+    --line:#e4e1d7; --border:rgba(20,19,16,.10); --accent:#1f7a6b; --accent2:#2a78d6; --band:#eef4f2; --code:#f0eee7; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding:52px 26px 100px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h1{font-size:34px;font-weight:680;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+  .lede{font-size:17px;color:var(--sec);margin:0 0 10px;max-width:64ch}
+  .refline{font-size:13px;color:var(--muted);margin:0 0 40px;padding-bottom:22px;border-bottom:2px solid var(--line)}
+  .refline code{background:var(--code);padding:1px 6px;border-radius:4px;font-size:12px}
+  h2{font-size:22px;font-weight:660;margin:44px 0 6px;letter-spacing:-.01em;scroll-margin-top:20px}
+  h2 .ax{color:var(--accent);font-variant-numeric:tabular-nums}
+  h3{font-size:16px;font-weight:640;margin:26px 0 6px;color:var(--ink)}
+  p{margin:10px 0;max-width:64ch}
+  strong{font-weight:660}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  p code,li code,td code{background:var(--code);padding:1px 6px;border-radius:4px;font-size:.86em}
+  .axes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+  .axis{border:1px solid var(--border);border-radius:11px;background:var(--surface);padding:15px 16px}
+  .axis .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;
+    background:var(--accent);color:#fff;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:8px}
+  .axis h4{margin:0 0 4px;font-size:15px;font-weight:660}
+  .axis p{margin:0;font-size:13px;color:var(--sec);max-width:none}
+  ol,ul{margin:10px 0;padding-left:22px}
+  li{margin:5px 0;max-width:62ch}
+  .steps{list-style:none;padding:0;counter-reset:s;margin:16px 0}
+  .steps li{position:relative;padding:9px 0 9px 40px;border-bottom:1px solid var(--line);max-width:none}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:9px;
+    width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);
+    font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .steps b{color:var(--ink)}
+  .callout{border-left:3px solid var(--accent);background:var(--band);border-radius:0 10px 10px 0;padding:14px 18px;margin:20px 0}
+  .callout h3{margin-top:0;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:16px 0}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:640;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--band);color:var(--accent)}
+  .diagram{border:1px solid var(--border);border-radius:11px;background:var(--surface);padding:18px;margin:18px 0;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;color:var(--sec);white-space:pre;overflow-x:auto;line-height:1.7}
+  .tree{color:var(--ink)}
+  .foot{margin-top:56px;padding-top:20px;border-top:2px solid var(--line);font-size:13px;color:var(--muted)}
+  .theme-hint{position:fixed;top:10px;right:12px;font-size:11px;color:var(--muted)}
+  @media (max-width:640px){.axes{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Development Methodology</p>
+  <h1>하네스 6축 개발 방법론</h1>
+  <p class="lede">스펙을 문서로 고정하고, 검증 가능한 step으로 쪼개, 새 세션이 자율 실행·자가 교정하도록 하는 개발 방식. 사람은 "무엇을·왜"에 집중하고, 반복 실행은 하네스에 맡긴다.</p>
+  <p class="refline">기반 문서: <code>ref/0408v0.4.html</code> — "하네스로 앱 하나 만들기, 6축 워크플로우". 이 문서는 그 6축을 요약하고, <strong>검증 단위 설계</strong> 원칙을 더한 재사용용 참조본이다.</p>
+
+  <h2>왜 하네스인가</h2>
+  <p>LLM 코딩의 실패는 대개 "맥락이 흐려지고, 검증 없이 넘어가고, 한 세션에 너무 많이 담아서" 생긴다. 하네스는 이를 구조로 막는다 — <strong>맥락을 문서로 외부화</strong>하고, <strong>각 step에 실행 가능한 합격 기준(AC)</strong>을 붙이고, <strong>step마다 새 세션</strong>으로 컨텍스트를 리셋한다. 서브에이전트가 아니라 "새 세션 스크립트"인 이유는, 매 step이 오염되지 않은 전체 컨텍스트 예산을 갖게 하기 위해서다.</p>
+
+  <h2>6축 한눈에</h2>
+  <div class="axes">
+    <div class="axis"><span class="n">1</span><h4>구조 (Structure)</h4><p>하네스 프레임워크 뼈대 — 폴더 규약, <code>phases/</code>, <code>execute.py</code>, 커맨드.</p></div>
+    <div class="axis"><span class="n">2</span><h4>맥락 (Context)</h4><p>채워야 할 문서: PRD·ARCHITECTURE·ADR·UI_GUIDE. 스펙은 티키타카로 채운다. MVP는 "안 만들 것"을 정하는 게 절반.</p></div>
+    <div class="axis"><span class="n">3</span><h4>계획 (Plan)</h4><p>Step 설계 7원칙 + <code>index.json</code> 진행 현황판. 검증 가능한 목표로 쪼갠다.</p></div>
+    <div class="axis"><span class="n">4</span><h4>실행 (Execute)</h4><p><code>execute.py</code>가 브랜치·가드레일 주입·컨텍스트 누적·자가 교정·2단계 커밋을 자동화.</p></div>
+    <div class="axis"><span class="n">5</span><h4>검증 (Verify)</h4><p>AC(실행 가능한 커맨드)와 훅으로 통과할 때까지 반복. <strong>이 문서가 확장하는 축.</strong></p></div>
+    <div class="axis"><span class="n">6</span><h4>안전·개선 (Safety)</h4><p>위험 명령 차단 훅, PR 리뷰 게이트, 환경을 계속 더 좋게(statusline 등).</p></div>
+  </div>
+
+  <h2>/harness — 5단계 워크플로우</h2>
+  <ol class="steps">
+    <li><b>탐색</b> — <code>docs/</code>를 읽고 기획·아키텍처·설계 의도를 파악(Explore 병렬).</li>
+    <li><b>논의</b> — 구체화·기술 결정 사항을 사용자와 합의.</li>
+    <li><b>Step 설계</b> — 여러 step 초안 작성 후 피드백.</li>
+    <li><b>파일 생성</b> — 승인 시 <code>phases/index.json</code> · <code>{task}/index.json</code> · <code>step{N}.md</code> 생성.</li>
+    <li><b>실행</b> — <code>python scripts/execute.py {task}</code> 로 순차 자율 실행.</li>
+  </ol>
+
+  <h3>Step 설계 7원칙</h3>
+  <ol>
+    <li><strong>Scope 최소화</strong> — 한 step은 한 레이어/모듈만.</li>
+    <li><strong>자기완결성</strong> — 외부 대화 참조 금지. 필요한 정보는 파일 안에 전부.</li>
+    <li><strong>사전 준비 강제</strong> — 읽을 파일·이전 산출 경로를 명시.</li>
+    <li><strong>시그니처 수준 지시</strong> — 인터페이스만 제시, 구현은 재량. 단 핵심 규칙(멱등성·보안·데이터 무결성)은 박아넣는다.</li>
+    <li><strong>AC는 실행 가능한 커맨드</strong> — "동작해야 한다"가 아니라 <code>pytest</code> 같은 실제 검증 커맨드. 단 <strong>viz·화면 step은 pytest만으로 완료가 아니다</strong>(원칙 4 참조).</li>
+    <li><strong>주의는 구체적으로</strong> — "조심" 대신 "X 하지 마라. 이유: Y".</li>
+    <li><strong>네이밍</strong> — step name은 kebab-case slug.</li>
+  </ol>
+
+  <h2><span class="ax">＋</span> 검증 단위 설계 <span class="pill">이 방법론의 확장</span></h2>
+  <p>6축의 "검증"을 실제로 강하게 만들려면 <strong>무엇을 한 단위로 검증할지</strong>를 먼저 정해야 한다. 핵심 원칙:</p>
+
+  <div class="callout">
+    <h3>원칙 1 — 검증 단위 = 테스트 가능한 "모듈 경계", 화면 단위가 아니다</h3>
+    <p>화면(탭)은 대개 공유 도메인 로직에 의존한다. 화면을 세로로 먼저 자르면 로직을 stub하거나 중복 구현하게 되고, 같은 로직을 여러 화면에서 반복 검증하게 된다. 대신 <strong>의존이 없는 도메인 코어(순수 함수)를 UI 없이 강한 수치 회귀로 먼저 고정</strong>한다.</p>
+  </div>
+  <div class="callout">
+    <h3>원칙 2 — 실행 단위(phase) = 의존 레이어, 사이에 리뷰 게이트</h3>
+    <p>기반 → 도메인 코어 → 표현/골격 → 화면 순으로 phase를 나누고 사이에 PR 리뷰를 둔다. 가장 위험한 코어를 먼저 잠그면, 그 위 실패의 파급을 막는다.</p>
+  </div>
+  <div class="callout">
+    <h3>원칙 3 — 골든 앵커로 회귀 고정</h3>
+    <p>참조 구현·기존 결과 예제가 있으면, 그 <strong>실측값을 테스트의 기대값(golden)</strong>으로 삼는다. 로직을 건드리는 모든 변경은 이 앵커를 재현해야 한다(변경 전 재현 테스트 먼저 — <code>CLAUDE.md</code>).</p>
+  </div>
+  <div class="callout">
+    <h3>원칙 4 — 시각 산출물은 pytest로 검증되지 않는다</h3>
+    <p><code>viz/</code>·<code>pages/</code> step은 pytest가 <strong>데이터·구조(trace 이름·색·barmode 등)만</strong> 검증하고 <strong>레이아웃·간격·범례 위치는 못 잡는다</strong>. 실제 사례: 범례-제목이 붙어 있는 버그가 테스트 전부 통과 상태로 통과 처리됐다. 따라서 viz·화면 step의 AC에는 pytest에 더해 <code>/run</code>(또는 스크린샷) <strong>육안 확인을 반드시 포함</strong>한다. "테스트 초록 = 완료"가 성립하지 않는 유일한 레이어다.</p>
+  </div>
+
+  <h3>권장 phase 분해 (레이어 기준)</h3>
+  <div class="diagram"><span class="tree">기반(구조·설정·I/O)  ──▶  도메인 코어(순수 로직)  ──▶  표현·골격  ──▶  화면·상호작용</span>
+   phase 0            [리뷰]   phase 1          [리뷰]   phase 2      [리뷰]   phase 3
+ 폴더구조 전체·config·훅       수치 회귀(골든 앵커)      figure·앱 골격        화면 탭 단위 step</div>
+  <table>
+    <thead><tr><th>질문</th><th>답</th></tr></thead>
+    <tbody>
+      <tr><td>전체를 한 번에 /harness?</td><td>아니오. 레이어별 <strong>여러 phase</strong>로 나누고 사이에 리뷰. 단일 대형 실행은 컨텍스트 드리프트·회복 비용이 크다.</td></tr>
+      <tr><td>폴더 구조는?</td><td><strong>phase 0 첫 step에서 통째로.</strong> 아키텍처가 트리 전체를 정의하므로 조각내면 어긋난다.</td></tr>
+      <tr><td>화면 탭 단위 검증은?</td><td>도메인 코어가 잠긴 뒤, <strong>마지막 화면 phase의 step 경계</strong>로만 사용.</td></tr>
+      <tr><td>검증의 최소 단위는?</td><td><strong>step</strong> — 각 step의 AC가 실행 가능한 커맨드로 통과해야 완료.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>한 줄 결론</h2>
+  <p><strong>맥락은 문서로, 검증은 테스트 가능한 모듈 경계(step)로, 실행은 의존 레이어별 phase로, 정확성은 골든 앵커로 고정한다.</strong> 화면 탭은 검증의 최상위 단위가 아니라 마지막 UI phase 내부의 step일 뿐이다.</p>
+
+  <div class="foot">
+    적용 절차: <code>README.html</code> · 커맨드 규격: <code>.claude/commands/harness.md</code> · Step 실행기: <code>scripts/execute.py</code>
+  </div>
+</div>
+<div class="theme-hint">라이트/다크 자동</div>

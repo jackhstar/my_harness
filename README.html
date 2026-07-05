@@ -1,0 +1,131 @@
+<title>my_harness — 재사용 하네스 킷</title>
+<style>
+  :root{
+    --page:#f7f6f3; --surface:#fffefb; --ink:#141310; --sec:#514e46; --muted:#8a877d;
+    --line:#e4e1d7; --border:rgba(20,19,16,.10); --accent:#1f7a6b; --accent2:#2a78d6;
+    --band:#eef4f2; --code:#f0eee7; --warn:#b5651d;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --page:#0e0e0c; --surface:#181713; --ink:#f4f2ea; --sec:#bdb9ac; --muted:#8a877d;
+      --line:#2c2a24; --border:rgba(255,255,255,.10); --accent:#3fb59f; --accent2:#5c9ded;
+      --band:#15201d; --code:#201e18; --warn:#d9974a; }
+  }
+  :root[data-theme="dark"]{ --page:#0e0e0c; --surface:#181713; --ink:#f4f2ea; --sec:#bdb9ac; --muted:#8a877d;
+    --line:#2c2a24; --border:rgba(255,255,255,.10); --accent:#3fb59f; --accent2:#5c9ded; --band:#15201d; --code:#201e18; --warn:#d9974a; }
+  :root[data-theme="light"]{ --page:#f7f6f3; --surface:#fffefb; --ink:#141310; --sec:#514e46; --muted:#8a877d;
+    --line:#e4e1d7; --border:rgba(20,19,16,.10); --accent:#1f7a6b; --accent2:#2a78d6; --band:#eef4f2; --code:#f0eee7; --warn:#b5651d; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:52px 26px 100px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h1{font-size:34px;font-weight:680;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+  .lede{font-size:17px;color:var(--sec);margin:0 0 10px;max-width:66ch}
+  .refline{font-size:13px;color:var(--muted);margin:0 0 40px;padding-bottom:22px;border-bottom:2px solid var(--line)}
+  .refline code{background:var(--code);padding:1px 6px;border-radius:4px;font-size:12px}
+  h2{font-size:22px;font-weight:660;margin:46px 0 6px;letter-spacing:-.01em}
+  h2 .ax{color:var(--accent);font-variant-numeric:tabular-nums}
+  h3{font-size:16px;font-weight:640;margin:26px 0 6px;color:var(--ink)}
+  p{margin:10px 0;max-width:66ch}
+  strong{font-weight:660}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  p code,li code,td code{background:var(--code);padding:1px 6px;border-radius:4px;font-size:.86em}
+  ol,ul{margin:10px 0;padding-left:22px}
+  li{margin:5px 0;max-width:64ch}
+  .steps{list-style:none;padding:0;counter-reset:s;margin:16px 0}
+  .steps li{position:relative;padding:9px 0 9px 40px;border-bottom:1px solid var(--line);max-width:none}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:9px;
+    width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);
+    font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .steps b{color:var(--ink)}
+  .callout{border-left:3px solid var(--accent);background:var(--band);border-radius:0 10px 10px 0;padding:14px 18px;margin:20px 0}
+  .callout h3{margin-top:0;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:16px 0}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:640;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--band);color:var(--accent)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:5px;background:var(--code);color:var(--sec)}
+  pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;margin:14px 0}
+  .diagram{border:1px solid var(--border);border-radius:11px;background:var(--surface);padding:18px;margin:18px 0;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;color:var(--sec);white-space:pre;overflow-x:auto;line-height:1.7}
+  .diagram b{color:var(--ink)}
+  .foot{margin-top:56px;padding-top:20px;border-top:2px solid var(--line);font-size:13px;color:var(--muted)}
+  @media (max-width:640px){.wrap{padding:40px 18px 80px}}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">재사용 킷 · 적용 가이드</p>
+  <h1>my_harness — 재사용 하네스 킷</h1>
+  <p class="lede">주제가 다른 새 프로젝트에서도 <strong>문서 기반 · 모듈 경계 검증 · 레이어별 phase 실행</strong>의 하네스 개발 방식을 그대로 쓰기 위한 이식용 스타터 킷.</p>
+  <p class="refline"><code>nw_opt</code>(물류 네트워크 최적화)에서 검증된 하네스 구성을 <strong>주제 독립적인 부분만 추출·일반화</strong>했다. 이론은 <code>methodology/index.html</code>, 적용 절차는 이 문서.</p>
+
+  <h2>무엇이 들어있나</h2>
+  <div class="diagram"><span>my_harness/</span>
+├─ <b>README.html</b>                       ← (이 문서) 적용 방법론·절차
+├─ methodology/
+│   └─ <b>index.html</b>                    ← 하네스 6축 개발 방법론 (주제 무관, 이론)
+├─ scripts/
+│   └─ <b>execute.py</b>                    ← Step 실행기 (완전 제네릭 — 수정 불필요)
+├─ .claude/
+│   ├─ commands/
+│   │   ├─ <b>harness.md</b>                ← /harness 워크플로우 (A탐색→E실행)
+│   │   └─ <b>review.md</b>                 ← /review 체크리스트
+│   └─ <b>settings.json</b>                 ← 훅 3종 (위험명령 차단·Stop 테스트·UI/코어 리마인더)
+└─ templates/
+    ├─ <b>CLAUDE.md</b>                     ← 팀 규칙 템플릿 (자리표시자)
+    └─ phases/
+        ├─ <b>index.json</b>                ← 전체 현황 인덱스 템플릿
+        └─ example-phase/
+            ├─ <b>index.json</b>            ← task 상세 템플릿
+            └─ <b>step0.md</b>              ← step 파일 템플릿</div>
+  <p><span class="pill">그대로 재사용</span> <code>scripts/execute.py</code> · <code>methodology/index.html</code> · <code>.claude/commands/harness.md</code>(자리표시자만 치환).<br>
+  <span class="tag">프로젝트마다 채움</span> <code>templates/CLAUDE.md</code> · <code>templates/phases/*</code> · <code>.claude/settings.json</code>의 테스트 커맨드·경로.</p>
+
+  <h2>execute.py가 제네릭한 이유</h2>
+  <p>실행기는 프로젝트 고유 지식을 코드에 담지 않는다. 실행 시 다음을 <strong>파일에서 읽어</strong> 매 step 프롬프트에 주입한다:</p>
+  <ul>
+    <li><code>CLAUDE.md</code> + <code>docs/*.md</code> → 가드레일(규칙·스펙)</li>
+    <li><code>phases/{phase}/index.json</code> → step 목록·상태</li>
+    <li>완료된 step의 <code>summary</code> → 다음 step 컨텍스트로 누적</li>
+  </ul>
+  <p>즉 <strong>주제가 바뀌어도 문서와 phase 정의만 바꾸면 실행기는 동일</strong>하다. 언어·프레임워크도 무관하다(테스트 커맨드는 AC와 훅에만 등장).</p>
+
+  <h2>새 프로젝트에 적용하는 절차</h2>
+  <ol class="steps">
+    <li><b>킷 복사</b> — 새 프로젝트 루트로 <code>scripts/</code>·<code>.claude/</code>·<code>methodology/</code>·<code>templates/CLAUDE.md</code>·<code>templates/phases/</code>를 복사한다.
+      <pre>cp -r /path/to/my_harness/scripts     ./scripts
+cp -r /path/to/my_harness/.claude     ./.claude
+cp -r /path/to/my_harness/methodology ./methodology
+cp    /path/to/my_harness/templates/CLAUDE.md ./CLAUDE.md
+cp -r /path/to/my_harness/templates/phases    ./phases</pre></li>
+    <li><b>CLAUDE.md 채우기</b> — <code>{중괄호}</code> 자리표시자를 실제 값으로 치환한다. 특히 프로젝트 소개·기술 스택·레이어 구조, <strong>테스트 러너</strong>(pytest / vitest / go test …), 파괴적 작업 금지·정확성 앵커 규칙.</li>
+    <li><b>settings.json 커스터마이즈</b> — <strong>Stop 훅</strong>의 <code>python -m pytest -q</code>를 프로젝트 테스트 커맨드로 교체. <strong>PostToolUse 리마인더</strong>의 <code>src/(viz|ui|…)</code>·<code>src/(engine|core|…)</code> 정규식을 실제 UI/코어 경로에 맞게 조정(UI 없으면 UI 절 삭제). <strong>PreToolUse 위험명령 차단</strong>은 그대로 재사용.</li>
+    <li><b>스펙·설계 문서 작성</b> — <code>docs/</code>에 PRD·ARCHITECTURE·ADR(필요 시 UI_GUIDE·SCREENS)을 작성한다. <code>/harness</code> A단계가 이 문서를 읽는다. 설계 산출물은 <code>design/</code>.</li>
+    <li><b>Phase·Step 설계 → 실행</b> — <code>/harness</code>로 워크플로우(탐색→논의→step 설계→파일 생성)를 진행하고 <code>phases/</code>에 phase별 <code>index.json</code>+<code>step{N}.md</code>를 만든 뒤 실행한다. 각 phase 사이에 <code>/review</code> 게이트.
+      <pre>python scripts/execute.py {phase-dir}          # 순차 실행·자가 교정·자동 커밋
+python scripts/execute.py {phase-dir} --push   # 완료 후 push</pre></li>
+  </ol>
+
+  <h2>방법론 핵심</h2>
+  <p><code>methodology/index.html</code>의 6축(구조·맥락·계획·실행·검증·안전개선) 요약:</p>
+  <div class="callout">
+    <ol>
+      <li><strong>검증 단위 = 테스트 가능한 모듈 경계</strong>, 화면 단위가 아니다. 의존 없는 순수 코어를 먼저 강한 회귀로 고정한다.</li>
+      <li><strong>실행 단위(phase) = 의존 레이어</strong>, 사이에 리뷰 게이트. 기반 → 코어 → 표현·골격 → 화면 순.</li>
+      <li><strong>골든 앵커로 회귀 고정.</strong> 참조 구현·결과 예제가 있으면 그 실측값을 기대값으로 삼는다.</li>
+      <li><strong>시각 산출물은 테스트로 검증되지 않는다.</strong> UI/화면 step은 테스트 초록 ≠ 완료. <code>/run</code>·스크린샷 육안 확인을 AC에 포함한다.</li>
+    </ol>
+  </div>
+
+  <h2>유래</h2>
+  <p><code>nw_opt</code> 프로젝트에서 다음 실경험으로 다듬어진 구성이다:</p>
+  <ul>
+    <li>시각 버그(범례-제목 간격)가 테스트 전부 통과 상태로 누락 → <strong>원칙 4(UI 육안검증)</strong> 추가.</li>
+    <li>실행 신뢰성 함정(구 서버가 포트 점유해 구코드 응답) → 검증 전 서버 정리 규칙.</li>
+    <li>AC/훅의 <code>npm</code> 잔재 → 테스트 러너 자리표시자화.</li>
+  </ul>
+
+  <p class="foot">적용 절차: <code>README.html</code> · 이론: <code>methodology/index.html</code> · 커맨드 규격: <code>.claude/commands/harness.md</code> · Step 실행기: <code>scripts/execute.py</code></p>
+</div>
